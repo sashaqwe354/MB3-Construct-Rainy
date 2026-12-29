@@ -27,7 +27,8 @@ concommand.Add("mb3_export",function()
  print("data/mb3_export.json",pose.model,keys.Pelvis.base:GetTranslation())
 end)
 local token=read("request") or ""
-local map,time=token:match("^(%S+) (%d+)")
+local map,time=token:match("^([^|]+)|(%d+)|")
+if not map then map,time=token:match("^(%S+) (%d+)") end
 if map~=game.GetMap() or math.abs(os.time()-tonumber(time))>90 or read("disabled") then return end
 write("owner",token)
 local R=include("mb3/rig.lua")
@@ -69,7 +70,7 @@ local function model(path,pos)
 end
 local fallback="models/player/kleiner.mdl"
 local function refresh()
- local report={path=chosen() or value("cl_playermodel")}
+ local report={path=chosen() or value("cl_playermodel"),scene=c.map,camera=c.camera,pelvis=c.pelvis}
  local candidate
  local function build(path,primary)
   candidate=model(path,Vector(unpack(c.pelvis)))
@@ -127,6 +128,7 @@ local function signature()
 end
 local function init()
  c=assert(config("mb3_scene.json"),"config")
+ c=include("mb3/scene.lua").place(c,map,LocalPlayer())
  assert(c.map==map and c.fov>10 and c.fov<160,"camera")
  cam,ang=Vector(unpack(c.camera)),Angle(unpack(c.angles))
  local pose=assert(config(c.pose),"pose")

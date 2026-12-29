@@ -1,8 +1,8 @@
 return [===[
-
 -- MB3 BEGIN
 do
 local function MB3StartMenu()
+-- MB3D_RANDOM_V3
 -- Menu realm only. One request per transition back to idle.
 if MB3Boot then return end
 MB3Boot=true
@@ -27,15 +27,71 @@ local function fail(msg)
  if owned and IsInGame() and not IsInLoading() then RunConsoleCommand("disconnect") end
 end
 local mountLimit=SysTime()+90
-local function start()
- local c=util.JSONToTable(file.Read("cfg/mb3_scene.json","MOD") or '{"map":"gm_construct_rainy"}')
- if not c or not c.map:match("^[%w_%-]+$") then return fail("config") end
- if not file.Exists("lua/mb3/rig.lua","GAME") or not file.Exists("maps/"..c.map..".bsp","GAME") then
-  if SysTime()>mountLimit then fail("GMA/BSP") end
+local catalogDeadline=SysTime()+15
+local function chooseMap(allowStock)
+ local maps,seen={},{}
+ local stock=false
+ local function consider(name,searchPath)
+  if type(name)~="string" then return end
+  local m=name:lower():match("^(gm_construct[%w_ %-]*)%.bsp$") or name:lower():match("^(gm_construct[%w_ %-]*)$")
+  if not m or #m>96 or seen[m] then return end
+  local path="maps/"..m..".bsp"
+  if not file.Exists(path,"GAME") and not (searchPath and file.Exists(path,searchPath)) then return end
+  seen[m]=true
+  if m=="gm_construct" then stock=true else maps[#maps+1]=m end
+ end
+ for _,name in ipairs(file.Find("maps/*.bsp","GAME") or {}) do consider(name) end
+ -- Stock menu itself enumerates addon-specific paths as well as GAME.
+ if engine and type(engine.GetAddons)=="function" then
+  local ok,addons=pcall(engine.GetAddons)
+  for _,addon in ipairs(ok and addons or {}) do
+   if addon.mounted~=false and addon.downloaded~=false and type(addon.title)=="string" then
+    local ok2,files=pcall(file.Find,"maps/*.bsp",addon.title)
+    for _,name in ipairs(ok2 and files or {}) do consider(name,addon.title) end
+   end
+  end
+ end
+ if type(GetMapList)=="function" then
+  local ok,categories=pcall(GetMapList)
+  if ok and type(categories)=="table" then
+   for _,category in pairs(categories) do
+    if type(category)=="table" then for _,name in ipairs(category) do consider(name) end end
+   end
+  end
+ end
+ -- Explicitly include the authored map if the file enumeration is delayed.
+ consider("gm_construct_rainy")
+ if #maps==0 then
+  if allowStock and (stock or file.Exists("maps/gm_construct.bsp","GAME")) then
+   write("catalog","gm_construct")
+   return "gm_construct"
+  end
   return
  end
- token=c.map.." "..os.time().." "..SysTime()
+ table.sort(maps)
+ write("catalog",table.concat(maps,"\n"))
+ local last=read("lastmap")
+ if #maps==1 and last==maps[1] and (stock or file.Exists("maps/gm_construct.bsp","GAME")) then
+  return "gm_construct"
+ end
+ if #maps>1 then
+  for i,m in ipairs(maps) do if m==last then table.remove(maps,i); break end end
+ end
+ return maps[math.random(#maps)]
+end
+local function start()
+ if not file.Exists("lua/mb3/rig.lua","GAME") then
+  if SysTime()>mountLimit then fail("MB3 addon not mounted") end
+  return
+ end
+ local map=chooseMap(SysTime()>=catalogDeadline)
+ if not map then
+  if SysTime()>mountLimit then fail("no mounted gm_construct map") end
+  return
+ end
+ token=map.."|"..os.time().."|"..SysTime()
  write("request",token)
+ write("lastmap",map)
  assert(read("request")==token,"DATA")
  phase="cover"
  deadline=SysTime()+90
@@ -55,7 +111,7 @@ local function step()
   if IsInGame() or IsInLoading() then phase="away" return end
   if IsValid(pnlMainMenu) and pnlMainMenu.menuLoaded then start() end
  elseif phase=="away" then
-  if not IsInGame() and not IsInLoading() then phase="idle" end
+  if not IsInGame() and not IsInLoading() then phase="idle"; mountLimit=SysTime()+90; catalogDeadline=SysTime()+15 end
  elseif phase=="live" then
   if IsInLoading() or not IsInGame() or read("ended")==token then
    restore("away")
@@ -63,7 +119,7 @@ local function step()
  elseif SysTime()>deadline then fail("timeout")
  elseif phase=="launch" then
   phase="wait"
-  RunConsoleCommand("map_background",token:match("^%S+"))
+  RunConsoleCommand("map_background",token:match("^([^|]+)|"))
  elseif phase=="wait" then
   if read("error")==token then return fail("client") end
   if IsInGame() and read("ready")==token then
@@ -118,7 +174,7 @@ concommand.Add("mb3_reload",function()
  if phase=="live" and not IsInLoading() and read("ended")~=token then
   restore("away")
   RunConsoleCommand("disconnect")
- elseif not IsInGame() and not IsInLoading() then restore("idle") end
+ elseif not IsInGame() and not IsInLoading() then mountLimit=SysTime()+90; catalogDeadline=SysTime()+15; restore("idle") end
 end)
 
 

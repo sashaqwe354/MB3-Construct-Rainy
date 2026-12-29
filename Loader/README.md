@@ -1,36 +1,28 @@
-# MB3 | Windows setup
+# MB3D | Random Construct Main Menu
 
-Already subscribed to MB3 and gm_construct_rainy? Follow these steps once.
+A 3D Garry's Mod main-menu background featuring your selected player model. Each launch chooses a mounted Construct map; the character pose, camera and rooftop composition stay the same.
 
-1. Close Garry's Mod completely.
-2. Right-click Loader.zip and choose Extract All. Open the extracted folder.
-3. Right-click Setup.ps1 and choose Run with PowerShell. On Windows 11 you may need Show more options first.
-4. Start Garry's Mod. Wait for the map to load.
+- [Subscribe to MB3 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865830292)
+- [Download Loader.zip](https://github.com/sashaqwe354/MB3-Construct-Rainy/raw/refs/heads/main/Loader.zip)
 
-If your menu already works, you are done. Do not also install the manual code.
+## Setup
 
-## If Steam is on a different drive
+Subscribe, close the game, download Loader.zip and extract the included garrysmod folder into the Garry's Mod game root (Steam > Library > Garry's Mod > Manage > Browse local files). Accept replacing the menu entry file, then launch the game. No installer, EXE, DLL or PowerShell is included.
 
-In your Steam library, right-click Garry's Mod and choose Manage > Browse local files. Open the folder named garrysmod inside the game folder. Copy its full address.
+The current game menu realm does not officially support a Workshop-only startup hook: https://wiki.facepunch.com/gmod/States. The loader replaces the stock menu entry point. If you already have another menu modification, use the manual code option instead (Q > Utilities > User > MB3). A game update may restore the stock menu.
 
-In the extracted Loader folder, right-click an empty area and choose Open in Terminal. In PowerShell, run the following command using your own folder address between the quotes.
+## Maps
 
-    .\Setup.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\GarrysMod\garrysmod'
+MB3D chooses among mounted gm_construct remasters and avoids repeating the last one if another is available. If just one remaster is mounted, the original Construct alternates with it; with none, the original Construct is used.
 
-If Windows blocks scripts, use Manual setup in the MB3 panel instead. There is no need to change Windows security settings.
+The authored rooftop is fixed. The original, Rainy, Twilight, and Construct but drawn in paint have the same roof coordinates in the installed BSPs. Other remasters are accepted when the corresponding rooftop can be validated; the character is never randomly placed near a spawn point. No maps or player models are bundled, and no content is downloaded automatically. A failed scene returns to the ordinary menu.
 
-## What changes
+Use your selected player model. Some unusual skeletons or materials may use the existing fallback model. The static camera and ordinary game menus are preserved.
 
-The installer saves a backup next to garrysmod/lua/menu/menu.lua and adds a small MB3 startup block. It copies lua/menu/mb3.lua, cfg/mb3_scene.json and cfg/mb3_pose.json. No background application is installed. A game update may reset the menu file.
+## Turn off
 
-## Turn off or uninstall
+In single-player Sandbox, open Q > Utilities > User > MB3 and select Disable background, then restart. For the unmodified stock menu, verify the game's files through Steam.
 
-In single-player Sandbox, hold Q and go to Utilities > User > MB3 > Disable background. Restart the game. If you cannot open the game, create garrysmod/data/mb3_disabled.txt containing 1.
+## Verification
 
-To remove the automatic installation, close the game. Open PowerShell in this folder and run the following command with the same -GameDir argument if needed.
-
-    .\Setup.ps1 -Uninstall
-
-If you used Manual setup, remove the lines from -- MB3 BEGIN through -- MB3 END in garrysmod/lua/menu/menu.lua instead. Then unsubscribe from MB3.
-
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865830292) · [Source code](https://github.com/sashaqwe354/MB3-Construct-Rainy)
+26 offline LuaJIT checks cover menu scripts, map selection, map names with spaces and fixed-rooftop behavior. Live startup verified on Construct Rainy and Construct but drawn in paint. The latter saved exactly the same camera and pelvis coordinates as the authored Rainy scene. Original Construct and Twilight roof positions were checked in installed BSP geometry. Unsupported maps are not claimed as tested.
