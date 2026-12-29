@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 if(!(Test-Path -LiteralPath $Gmad)){throw 'Specify -Gmad path'}
 $file=Join-Path $PSScriptRoot 'mb3\lua\autorun\client\mb3_panel.lua'
 $code=[IO.File]::ReadAllText($file)
-$code=$code -replace '(?m)^local repo = "[^"]*"',('local repo = "'+$Repo+'"')
+$code=$code -replace '(?m)^local repo\s*=\s*"[^"]*"',('local repo = "'+$Repo+'"')
 [IO.File]::WriteAllText($file,$code,[Text.UTF8Encoding]::new($false))
 & $Gmad create -folder (Join-Path $PSScriptRoot 'mb3') -out (Join-Path $PSScriptRoot 'MB3.gma')
 if($LASTEXITCODE -ne 0){throw 'GMA creation failed'}
