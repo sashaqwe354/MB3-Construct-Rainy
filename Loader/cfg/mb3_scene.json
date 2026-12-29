@@ -1,0 +1,52 @@
+{
+  "map": "gm_construct_rainy",
+  "camera": [
+    -2421.47,
+    -2473.29,
+    2879.98
+  ],
+  "angles": [
+    0.6,
+    90.065,
+    0
+  ],
+  "fov": 80.68,
+  "pelvis": [
+    -2476.3857,
+    -2384.7322,
+    2855.6738
+  ],
+  "yaw": 0,
+  "pose": "mb3_pose.json",
+  "props": [
+    {
+      "pos": [
+        -2503.1196,
+        -2387.2617,
+        2868.2576
+      ],
+      "ang": [
+        -0.0153,
+        9.7554,
+        0.0109
+      ],
+      "model": "models/props_junk/wood_crate001a.mdl"
+    },
+    {
+      "pos": [
+        -2467.3618,
+        -2409.3975,
+        2856.5195
+      ],
+      "ang": [
+        -0.1268,
+        -43.754,
+        -0.1279
+      ],
+      "model": "models/props_junk/garbage_glassbottle003a.mdl"
+    }
+  ],
+  "music": "",
+  "volume": 0.25,
+  "profiles": {}
+}
