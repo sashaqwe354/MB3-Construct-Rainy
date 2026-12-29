@@ -1,36 +1,53 @@
-# MB3 — 3D Background Menu
+# MB3 — Construct Rainy | 3D Main Menu
 
-Один ракурс на крыше Construct Rainy, дождь и выбранная в Garry’s Mod модель игрока. Логотип и кнопки стандартного меню расположены по центру. Сцена использует одну позу и не создаёт физического ragdoll.
+A rainy rooftop scene for Garry's Mod's main menu: the camera stays still, your selected player model sits in a single pose, and the original Garry's Mod menu remains accessible.
 
-**Тестовая версия для Windows.** Для первого запуска нужен локальный компонент меню. Подписка на Workshop сама по себе не запускает аддон до загрузки карты.
+- [Subscribe to MB3 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865830292)
+- [Required map: gm_construct_rainy](https://steamcommunity.com/sharedfiles/filedetails/?id=3367068498)
+- [Download the optional Windows installer](https://github.com/sashaqwe354/MB3-Construct-Rainy/raw/refs/heads/main/Loader.zip)
+- [Review the installer and instructions](Loader/README.md)
 
-[Скачать компонент меню](https://github.com/sashaqwe354/MB3-Construct-Rainy/raw/refs/heads/main/Loader.zip) · [Посмотреть установщик](Loader/Setup.ps1) · [Исходники клиента](mb3/lua) · [Результаты проверки](Проверка.md)
+Only the map is required. The player model shown in the screenshots is optional. No third-party maps or player models are bundled.
 
-## Как включить
+## First-time setup
 
-1. Установите [Construct Rainy](https://steamcommunity.com/sharedfiles/filedetails/?id=3367068498) и [исходную модель позы](https://steamcommunity.com/sharedfiles/filedetails/?id=3492034006). Выбрать для фона можно другую Playermodel.
-2. Если MB3 ещё не опубликован в Workshop, скачайте репозиторий через Code → Download ZIP и скопируйте папку mb3 в garrysmod/addons. После публикации вместо копирования достаточно подписаться на MB3.
-3. Закройте игру. Распакуйте Loader.zip и выполните Setup.ps1 из этой папки в PowerShell. Если скачали весь репозиторий, используйте готовую папку Loader. [Другой путь к Steam и удаление](Loader/README.md).
-4. Запустите игру. Чтобы включить или отключить фон в дальнейшем, откройте одиночный Sandbox и перейдите в Q → Утилиты → Пользователь → MB3. Перезапустите игру после изменения.
+1. Subscribe to MB3 and the required map. Wait for Steam to finish downloading both.
+2. Launch Garry's Mod, start a single-player Sandbox map, and wait for the MB3 setup window.
+3. Choose **Automatic setup (recommended)** or **Manual setup**. If the window is closed, hold **Q** and open **Utilities → User → MB3 → Open setup**.
+4. Follow the instructions below, then restart Garry's Mod.
 
-## Что меняется на компьютере
+Subscribing alone cannot start the background before a map has been loaded. The local menu integration is a one-time step; it does not install a background service.
 
-[Установщик](Loader/Setup.ps1) сохраняет резервную копию lua/menu/menu.lua и дописывает в него защищённый вызов. В папку игры добавляются [компонент меню](Loader/lua/menu/mb3.lua), [сцена](Loader/cfg/mb3_scene.json) и [поза](Loader/cfg/mb3_pose.json). Панель MB3 меняет только флаг data/mb3_disabled.txt. Она не скачивает и не выполняет удалённый код.
+### Automatic setup (Windows)
 
-## Если фон не появился
+1. Download and extract `Loader.zip`.
+2. Close Garry's Mod completely.
+3. Open the extracted folder. Right-click `Setup.ps1` and choose **Run with PowerShell**. On Windows 11, use **Show more options** if required.
+4. Launch the game and allow the background map to load.
 
-Проверьте статус в панели MB3 и наличие карты. После обновления игры может потребоваться повторный запуск Setup.ps1. Для аварийного отключения при закрытой игре создайте garrysmod/data/mb3_disabled.txt с цифрой 1. Для удаления выполните .\Setup.ps1 -Uninstall из той же папки с тем же путём игры, затем отпишитесь от MB3 или уберите папку addons/mb3.
+If Steam is installed in another location or Windows blocks scripts, see the [installer README](Loader/README.md). Do not change Windows security settings or install both setup methods.
 
-## Совместимость
+### Manual setup (no extra download)
 
-В тестовой сцене 13 из 14 проверенных Playermodel отрисовались без замены. При проблемах со скелетом или активным материалом используется Кляйнер. Возможны пересечения рук с одеждой. Другие включённые аддоны тоже загружаются в фоновой сессии.
+1. Select **Manual setup** in the MB3 window to copy the included menu code.
+2. Close the game.
+3. In Steam, right-click Garry's Mod → **Manage → Browse local files**.
+4. Open `garrysmod/lua/menu/`, back up `menu.lua`, and review the copied block. Paste it once at the end of the file, save, then restart.
 
-[Как устроены Lua Realm](https://wiki.facepunch.com/gmod/States) · [Что разрешает файловый API](https://wiki.facepunch.com/gmod/file.Write)
-## Сборка для автора
+### Disable, uninstall, or troubleshoot
 
-После публикации исходников в GitHub выполните в папке проекта команду PowerShell, подставив свой адрес
+- In single-player Sandbox, open **Q → Utilities → User → MB3 → Disable background**, then restart.
+- If the game cannot open, create `garrysmod/data/mb3_disabled.txt` with the single character `1` while the game is closed.
+- For automatic setup, use `Setup.ps1 -Uninstall` from the extracted installer folder, with the same game path if required.
+- For manual setup, remove only the block between `-- MB3 BEGIN` and `-- MB3 END`, then unsubscribe.
+- Game updates may reset the menu integration. Keep a backup of the original file and check the setup state. Other addons can affect loading and performance.
 
-    .\Build.ps1 -Repo https://github.com/sashaqwe354/MB3-Construct-Rainy
+## Compatibility and status
 
-Скрипт привяжет кнопку к указанному репозиторию и соберёт MB3.gma через установленный gmad.exe. Скрипт ничего не публикует. Кнопка уже привязана к этому репозиторию. Проверены синтаксис Lua и переключение флага на имитации API, новая панель в игре ещё не проверена.
+MB3 uses the player model configured in Sandbox. The previous visual test rendered 13 of 14 sampled player models without fallback. Unusual skeletons, tails and clothing may clip; unsupported models fall back to Kleiner. Menu labels follow the user's game language. The final two-button setup pane has not been independently retested in the live game.
 
+## Source and build
+
+The client addon is in `mb3/`; the optional menu loader is in `Loader/`. The provided `MB3.gma` contains the exact five Lua files in this source release. For development on Windows, use `Build.ps1` and an installed `gmad.exe` (see script parameters). The build script does not publish to Workshop.
+
+Map credit: [gm_construct_rainy](https://steamcommunity.com/sharedfiles/filedetails/?id=3367068498). The map and optional player models belong to their respective authors.
