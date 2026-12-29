@@ -1,7 +1,7 @@
 if not game.SinglePlayer() then return end
 local function read(n) return file.Read("mb3_"..n..".txt","DATA") end
 local function write(n,v) file.Write("mb3_"..n..".txt",v) end
-local function config(n) return util.JSONToTable(file.Read("cfg/"..n,"MOD") or "") end
+local function config(n) return util.JSONToTable(file.Read("cfg/"..n,"MOD") or include("mb3/defaults.lua")[n] or "") end
 local function value(n) local v=GetConVar(n) return v and v:GetString() or "" end
 local function chosen()
  local name=value("cl_playermodel")
